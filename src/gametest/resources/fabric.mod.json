@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "mixed-bag-gametest",
+	"version": "1.0.0",
+	"name": "Mixed Bag game tests",
+	"description": "Places blocks from a bundle with Mixing on it.",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"justfatlard.mixed_bag.gametest.MixedBag"
+		]
+	},
+	"depends": {
+		"mixed-bag-justfatlard": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}

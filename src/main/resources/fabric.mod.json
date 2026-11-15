@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "mixed-bag-justfatlard",
+  "version": "${version}",
+  "name": "Mixed Bag",
+  "description": "Mixing, a bundle enchantment that places the blocks inside at random, as many of each as it holds",
+  "authors": [
+    "justfatlard"
+  ],
+  "contact": {
+    "homepage": "https://github.com/fatlard1993/mixed-bag",
+    "sources": "https://github.com/fatlard1993/mixed-bag",
+    "issues": "https://github.com/fatlard1993/mixed-bag/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/mixed-bag-justfatlard/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "justfatlard.mixed_bag.Main"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "fabric-api": "${fabricApiVersion}",
+    "minecraft": "${minecraftDependency}",
+    "java": ">=25"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.donate": "https://github.com/sponsors/fatlard1993"
+      }
+    }
+  }
+}

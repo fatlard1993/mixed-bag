@@ -1,0 +1,46 @@
+{
+  "demo": {
+    "name": "Mixed Bag",
+    "icon": "minecraft:bundle",
+    "about": [
+      "Mixing is an enchantment for bundles: right-click a block with the bag and it places one of the blocks inside at random, each as likely as its share of the bag.",
+      "The first bag is loaded with stone, cobblestone and mossy cobblestone, so lay a wall with it. Then fill the empty bag from the deepslate stacks in your pack, in whatever mix you like, and lay another."
+    ]
+  },
+  "pvp_preset": 1,
+  "needs": ["mixed-bag-justfatlard"],
+  "preset": {
+    "name": "Mixed Bag",
+    "icon": "minecraft:bundle",
+    "pvp": false,
+    "game_mode": "survival",
+    "entry_kit": [
+      {"slot": 0, "item": {"id": "minecraft:bundle", "count": 1, "components": {
+        "minecraft:enchantments": {"mixed-bag-justfatlard:mixing": 1},
+        "minecraft:bundle_contents": [
+          {"id": "minecraft:stone", "count": 32},
+          {"id": "minecraft:cobblestone", "count": 16},
+          {"id": "minecraft:mossy_cobblestone", "count": 16}
+        ]
+      }}},
+      {"slot": 1, "item": {"id": "minecraft:bundle", "count": 1, "components": {"minecraft:enchantments": {"mixed-bag-justfatlard:mixing": 1}}}},
+      {"slot": 2, "item": {"id": "minecraft:deepslate_bricks", "count": 64}},
+      {"slot": 3, "item": {"id": "minecraft:cracked_deepslate_bricks", "count": 32}},
+      {"slot": 4, "item": {"id": "minecraft:deepslate_tiles", "count": 32}},
+      {"slot": 5, "item": {"id": "minecraft:cobbled_deepslate", "count": 32}},
+      {"slot": 8, "item": {"id": "minecraft:bread", "count": 8}},
+      {"slot": 9, "item": {"id": "minecraft:stone", "count": 64}},
+      {"slot": 10, "item": {"id": "minecraft:cobblestone", "count": 32}},
+      {"slot": 11, "item": {"id": "minecraft:mossy_cobblestone", "count": 32}}
+    ],
+    "respawn_kit": "entry",
+    "goal": "time",
+    "mobs": "off",
+    "life": 15,
+    "size": 2,
+    "world": "overworld",
+    "shape": "flat",
+    "biome": "minecraft:plains",
+    "weather": "clear"
+  }
+}

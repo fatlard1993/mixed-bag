@@ -1,0 +1,106 @@
+package justfatlard.mixed_bag;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BundleItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * A bundle with Mixing on it places the blocks in it at random, as many of each as it holds against
+ * the rest: thirty-two stone, sixteen cobble and sixteen mossy cobble lay a wall half stone and a
+ * quarter each of the others, with no screen to set it up. Every block placed comes out of the bag.
+ *
+ * <p>A vanilla client does not know the bag places anything: it sends the click on the block, then
+ * goes on to use the bundle as a bundle, which tips it out. That second click, arriving a moment
+ * behind the first, is refused, so the rest of the bag stays in it.
+ */
+public final class Mixing {
+	private Mixing() {}
+
+	public static final ResourceKey<Enchantment> MIXING = ResourceKey.create(Registries.ENCHANTMENT,
+		Identifier.fromNamespaceAndPath(Main.MOD_ID, "mixing"));
+
+	/** Long enough for a vanilla client's use of the bundle to arrive behind its click on the block. */
+	private static final int SWALLOW_TICKS = 4;
+	private static final Map<UUID, Integer> swallowUntil = new ConcurrentHashMap<>();
+
+	public static boolean isMixing(Level level, ItemStack stack) {
+		if (!(stack.getItem() instanceof BundleItem)) return false;
+		Optional<Holder.Reference<Enchantment>> mixing = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(MIXING);
+		return mixing.isPresent() && EnchantmentHelper.getItemEnchantmentLevel(mixing.get(), stack) > 0;
+	}
+
+	public static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+		ItemStack bag = player.getItemInHand(hand);
+		if (player.isSpectator() || !isMixing(level, bag)) return InteractionResult.PASS;
+		BundleContents contents = bag.get(DataComponents.BUNDLE_CONTENTS);
+		if (contents == null || contents.itemCopies().noneMatch(stack -> stack.getItem() instanceof BlockItem)) return InteractionResult.PASS;
+		// A client with this mod knows what is coming and uses nothing after.
+		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer placer)) return InteractionResult.SUCCESS;
+
+		swallowUntil.put(placer.getUUID(), server.getServer().getTickCount() + SWALLOW_TICKS);
+		ItemStack drawn = draw(contents, server);
+		ItemStack one = drawn.copyWithCount(1);
+		InteractionResult placed = ((BlockItem) one.getItem()).place(new BlockPlaceContext(placer, hand, one, hit));
+		if (!placed.consumesAction()) return InteractionResult.FAIL;
+		if (!placer.hasInfiniteMaterials()) bag.set(DataComponents.BUNDLE_CONTENTS, without(contents, drawn));
+		return InteractionResult.SUCCESS;
+	}
+
+	/** The bundle used as a bundle straight after it placed a block: refused, so it does not tip out. */
+	public static InteractionResult onUseItem(Player player, Level level, InteractionHand hand) {
+		if (!(level instanceof ServerLevel server)) return InteractionResult.PASS;
+		Integer until = swallowUntil.get(player.getUUID());
+		if (until == null || server.getServer().getTickCount() > until || !isMixing(level, player.getItemInHand(hand))) return InteractionResult.PASS;
+		return InteractionResult.FAIL;
+	}
+
+	public static void forget(UUID player) {
+		swallowUntil.remove(player);
+	}
+
+	/** One of the blocks in the bag, at random, each kind as likely as its share of them. */
+	static ItemStack draw(BundleContents contents, ServerLevel level) {
+		List<ItemStack> blocks = contents.itemCopies().filter(stack -> stack.getItem() instanceof BlockItem).toList();
+		int total = blocks.stream().mapToInt(ItemStack::getCount).sum();
+		int pick = level.getRandom().nextInt(total);
+		for (ItemStack stack : blocks) {
+			pick -= stack.getCount();
+			if (pick < 0) return stack;
+		}
+		return blocks.get(blocks.size() - 1);
+	}
+
+	/** The bag with one of this taken out. */
+	static BundleContents without(BundleContents contents, ItemStack drawn) {
+		boolean[] taken = {false};
+		return contents.copyWithContents(contents.itemCopies().map(stack -> {
+			if (!taken[0] && ItemStack.isSameItemSameComponents(stack, drawn)) {
+				taken[0] = true;
+				stack.shrink(1);
+			}
+			return stack;
+		}).filter(stack -> !stack.isEmpty()));
+	}
+}
