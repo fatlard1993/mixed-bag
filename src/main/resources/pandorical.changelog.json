@@ -1,0 +1,10 @@
+{
+	"overview": [
+		"Mixing, a bundle enchantment that places the blocks inside at random."
+	],
+	"versions": {
+		"1.0.0": [
+			"Enchant a bundle with Mixing, fill it with blocks, and every click places one at random, as many of each as it holds."
+		]
+	}
+}
