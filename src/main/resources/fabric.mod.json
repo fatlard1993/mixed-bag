@@ -3,7 +3,7 @@
   "id": "mixed-bag-justfatlard",
   "version": "${version}",
   "name": "Mixed Bag",
-  "description": "Mixing, a bundle enchantment that places the blocks inside at random, as many of each as it holds",
+  "description": "A bundle enchantment that places the blocks inside at random",
   "authors": [
     "justfatlard"
   ],
