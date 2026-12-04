@@ -73,6 +73,10 @@ public final class MixingScreen {
 		open.remove(player);
 	}
 
+	public static void forgetAll() {
+		open.clear();
+	}
+
 	/** The screen this player has open, or null: for a test pressing its buttons as a click would. */
 	public static String openId(ServerPlayer player) {
 		Open shown = open.get(player.getUUID());

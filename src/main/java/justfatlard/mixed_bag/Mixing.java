@@ -96,6 +96,10 @@ public final class Mixing {
 		swallowUntil.remove(player);
 	}
 
+	public static void forgetAll() {
+		swallowUntil.clear();
+	}
+
 	/** A block from the bag, and the step of the pattern it was, or -1 when it was drawn at random. */
 	record Drawn(ItemStack stack, int step) {}
 
