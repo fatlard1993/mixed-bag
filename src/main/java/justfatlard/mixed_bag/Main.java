@@ -26,6 +26,10 @@ public class Main implements ModInitializer {
 			(builder, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(ENCHANTABILITY))));
 		UseBlockCallback.EVENT.register(Mixing::onUseBlock);
 		UseItemCallback.EVENT.register(Mixing::onUseItem);
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> Mixing.forget(handler.getPlayer().getUUID()));
+		MixingScreen.register();
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			Mixing.forget(handler.getPlayer().getUUID());
+			MixingScreen.forget(handler.getPlayer().getUUID());
+		});
 	}
 }

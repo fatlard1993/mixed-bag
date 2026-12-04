@@ -1,6 +1,9 @@
 package justfatlard.mixed_bag.gametest;
 
+import justfatlard.mixed_bag.MixSettings;
 import justfatlard.mixed_bag.Mixing;
+import justfatlard.mixed_bag.MixingScreen;
+import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
@@ -85,9 +88,74 @@ public final class MixedBag implements FabricClientGameTest {
 			check(left == 3, "the use behind the click tipped the bag: " + left + " left of 3");
 			int tipped = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(feet).inflate(6)).size());
 			check(tipped == 0, "the bag tipped out " + tipped + " stacks");
+			patterns(context, server, connection, feet.north(12));
 			System.out.println("[mixed-bag-test] passed");
 			wall(context, server, connection, feet);
+			settings(context, server, connection);
 		}
+	}
+
+	/**
+	 * A bag set to a pattern lays it in order, looping, and skips a step whose block it has run out of.
+	 * Sneaking and using it in the air opens its screen, where blocks in the bag are added to the
+	 * pattern, taken out and cleared, and the bag itself is left as it was.
+	 */
+	private static void patterns(ClientGameTestContext context, TestServerContext server, TestServerConnection connection, BlockPos row) {
+		ItemStack bag = bag(server, true, 4, 2);
+		new MixSettings(true, List.of(Items.DIRT, Items.STONE, Items.STONE), 0).write(bag);
+		hold(server, connection, bag);
+		for (int i = 0; i < 6; i++) click(server, connection, row.south(i));
+		StringBuilder laid = new StringBuilder();
+		for (int i = 0; i < 6; i++) {
+			BlockPos placed = row.south(i).above();
+			laid.append(server.computeOnServer(s -> s.overworld().getBlockState(placed).is(Blocks.DIRT)) ? 'D' : 'S');
+		}
+		check(laid.toString().equals("DSSDSS"), "the pattern dirt, stone, stone laid " + laid);
+
+		// Out of dirt: the dirt step is skipped and stone goes on being laid.
+		ItemStack stoneOnly = bag(server, true, 2, 0);
+		new MixSettings(true, List.of(Items.DIRT, Items.STONE), 0).write(stoneOnly);
+		hold(server, connection, stoneOnly);
+		click(server, connection, row.west());
+		check(server.computeOnServer(s -> s.overworld().getBlockState(row.west().above()).is(Blocks.STONE)), "a step out of its block was not skipped");
+
+		// The screen: sneak-use in the air opens it on a bag of stone and dirt, once the last click's
+		// window for a vanilla client's use behind it has passed.
+		context.waitTicks(10);
+		hold(server, connection, bag(server, true, 3, 1));
+		server.runOnServer(s -> {
+			ServerPlayer player = connection.getServerPlayer();
+			player.setShiftKeyDown(true);
+			player.gameMode.useItem(player, s.overworld(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+			player.setShiftKeyDown(false);
+		});
+		context.waitTicks(2);
+		check(server.computeOnServer(s -> MixingScreen.openId(connection.getServerPlayer()) != null), "sneaking and using the bag did not open its screen");
+		check(server.computeOnServer(s -> contents(connection.getServerPlayer()).itemCopies().mapToInt(ItemStack::getCount).sum() == 4), "opening the screen tipped the bag");
+		// Dirt from the blocks in the bag, then stone twice, and the mode switched off and on again.
+		for (String button : List.of("add:minecraft:dirt", "add:minecraft:stone", "add:minecraft:stone", "random", "pattern")) press(server, connection, button);
+		MixSettings set = server.computeOnServer(s -> MixSettings.read(connection.getServerPlayer().getMainHandItem()));
+		check(set.patterned() && set.pattern().equals(List.of(Items.DIRT, Items.STONE, Items.STONE)), "the screen did not build the pattern: " + set);
+		press(server, connection, "step:0");
+		set = server.computeOnServer(s -> MixSettings.read(connection.getServerPlayer().getMainHandItem()));
+		check(set.pattern().equals(List.of(Items.STONE, Items.STONE)), "a click on a pattern step did not take it out: " + set);
+		// A block that is not in the bag cannot be added by naming it.
+		press(server, connection, "add:minecraft:diamond_block");
+		press(server, connection, "clear");
+		set = server.computeOnServer(s -> MixSettings.read(connection.getServerPlayer().getMainHandItem()));
+		check(set.pattern().isEmpty(), "clear left the pattern: " + set);
+		check(server.computeOnServer(s -> contents(connection.getServerPlayer()).itemCopies().mapToInt(ItemStack::getCount).sum() == 4), "the screen took blocks out of the bag");
+		server.runOnServer(s -> PandoricalApi.screens().close(connection.getServerPlayer(), MixingScreen.openId(connection.getServerPlayer())));
+	}
+
+	/** Press a button on the open settings screen, as a click arrives from the client. */
+	private static void press(TestServerContext server, TestServerConnection connection, String button) {
+		server.runOnServer(s -> {
+			ServerPlayer player = connection.getServerPlayer();
+			String id = MixingScreen.openId(player);
+			if (id == null) throw new AssertionError("the settings screen closed before " + button);
+			justfatlard.pandorical.screen.ScreenRegistry.INSTANCE.handleAction(player, new justfatlard.pandorical.protocol.ScreenActionC2S(id, button, "click", java.util.Map.of()));
+		});
 	}
 
 	/** A wall laid from one bag of half stone and a quarter each of cobblestone and mossy cobblestone, to look at by eye. */
@@ -116,6 +184,32 @@ public final class MixedBag implements FabricClientGameTest {
 		justfatlard.pandorical.gametest.Pictures.look(server, middle.add(0, -1.2, -7.5), middle);
 		context.waitTicks(20);
 		justfatlard.pandorical.gametest.Pictures.frame(context, connection, "wall");
+	}
+
+	/** The settings screen for the README, open on a bag of the wall's blocks with a pattern set. */
+	private static void settings(ClientGameTestContext context, TestServerContext server, TestServerConnection connection) {
+		if (!justfatlard.pandorical.gametest.Pictures.wanted()) return;
+		server.runCommand("gamemode creative @a");
+		ItemStack bag = server.computeOnServer(s -> {
+			ItemStack mixed = new ItemStack(Items.BUNDLE);
+			mixed.set(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY.copyWithContents(List.of(
+				new ItemStack(Items.STONE, 32), new ItemStack(Items.COBBLESTONE, 16), new ItemStack(Items.MOSSY_COBBLESTONE, 16)).stream()));
+			mixed.enchant(mixing(s.overworld()), 1);
+			new MixSettings(true, List.of(Items.STONE, Items.STONE, Items.MOSSY_COBBLESTONE, Items.STONE, Items.STONE, Items.COBBLESTONE), 0).write(mixed);
+			return mixed;
+		});
+		justfatlard.pandorical.gametest.Pictures.carry(server, connection, bag, new ItemStack(Items.STONE, 64),
+			new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.MOSSY_COBBLESTONE, 64), new ItemStack(Items.STONE_BRICKS, 64));
+		server.runOnServer(s -> {
+			ServerPlayer player = connection.getServerPlayer();
+			player.getInventory().setSelectedSlot(0);
+			player.setShiftKeyDown(true);
+			player.gameMode.useItem(player, s.overworld(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+			player.setShiftKeyDown(false);
+		});
+		context.waitFor(client -> client.gui.screen() != null);
+		context.waitTicks(10);
+		justfatlard.pandorical.gametest.Pictures.shootScreen(context, connection, "settings");
 	}
 
 	private static Holder<Enchantment> mixing(ServerLevel level) {

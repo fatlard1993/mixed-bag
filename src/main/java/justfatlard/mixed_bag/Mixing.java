@@ -3,6 +3,7 @@ package justfatlard.mixed_bag;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -12,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BundleItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -29,7 +31,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * A bundle with Mixing on it places the blocks in it at random, as many of each as it holds against
  * the rest: thirty-two stone, sixteen cobble and sixteen mossy cobble lay a wall half stone and a
- * quarter each of the others, with no screen to set it up. Every block placed comes out of the bag.
+ * quarter each of the others. Or, set on its screen, it lays a pattern of them in order, looping.
+ * Every block placed comes out of the bag.
  *
  * <p>A vanilla client does not know the bag places anything: it sends the click on the block, then
  * goes on to use the bundle as a bundle, which tips it out. That second click, arriving a moment
@@ -60,24 +63,53 @@ public final class Mixing {
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer placer)) return InteractionResult.SUCCESS;
 
 		swallowUntil.put(placer.getUUID(), server.getServer().getTickCount() + SWALLOW_TICKS);
-		ItemStack drawn = draw(contents, server);
-		ItemStack one = drawn.copyWithCount(1);
+		MixSettings settings = MixSettings.read(bag);
+		Drawn drawn = settings.followsPattern() ? next(contents, settings) : new Drawn(draw(contents, server), -1);
+		if (drawn == null) {
+			placer.sendOverlayMessage(Component.translatableWithFallback("message." + Main.MOD_ID + ".pattern_missing",
+				"None of the pattern's blocks are in the bag"));
+			return InteractionResult.FAIL;
+		}
+		ItemStack one = drawn.stack().copyWithCount(1);
 		InteractionResult placed = ((BlockItem) one.getItem()).place(new BlockPlaceContext(placer, hand, one, hit));
 		if (!placed.consumesAction()) return InteractionResult.FAIL;
-		if (!placer.hasInfiniteMaterials()) bag.set(DataComponents.BUNDLE_CONTENTS, without(contents, drawn));
+		if (!placer.hasInfiniteMaterials()) bag.set(DataComponents.BUNDLE_CONTENTS, without(contents, drawn.stack()));
+		if (drawn.step() >= 0) settings.withNext(drawn.step() + 1).write(bag);
 		return InteractionResult.SUCCESS;
 	}
 
-	/** The bundle used as a bundle straight after it placed a block: refused, so it does not tip out. */
+	/**
+	 * The bundle used as a bundle straight after it placed a block: refused, so it does not tip out.
+	 * Used in the air while sneaking, it opens its settings instead.
+	 */
 	public static InteractionResult onUseItem(Player player, Level level, InteractionHand hand) {
-		if (!(level instanceof ServerLevel server)) return InteractionResult.PASS;
+		if (player.isSpectator() || !isMixing(level, player.getItemInHand(hand))) return InteractionResult.PASS;
+		if (!(level instanceof ServerLevel server)) return player.isSecondaryUseActive() ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		Integer until = swallowUntil.get(player.getUUID());
-		if (until == null || server.getServer().getTickCount() > until || !isMixing(level, player.getItemInHand(hand))) return InteractionResult.PASS;
-		return InteractionResult.FAIL;
+		if (until != null && server.getServer().getTickCount() <= until) return InteractionResult.FAIL;
+		if (!player.isSecondaryUseActive() || !(player instanceof ServerPlayer opener)) return InteractionResult.PASS;
+		MixingScreen.open(opener, hand);
+		return InteractionResult.SUCCESS;
 	}
 
 	public static void forget(UUID player) {
 		swallowUntil.remove(player);
+	}
+
+	/** A block from the bag, and the step of the pattern it was, or -1 when it was drawn at random. */
+	record Drawn(ItemStack stack, int step) {}
+
+	/** The pattern's next block that is in the bag, skipping those that are not; null if none of them are. */
+	static Drawn next(BundleContents contents, MixSettings settings) {
+		List<ItemStack> blocks = contents.itemCopies().filter(stack -> stack.getItem() instanceof BlockItem).toList();
+		List<Item> pattern = settings.pattern();
+		for (int i = 0; i < pattern.size(); i++) {
+			int step = (settings.next() + i) % pattern.size();
+			for (ItemStack stack : blocks) {
+				if (stack.is(pattern.get(step))) return new Drawn(stack, step);
+			}
+		}
+		return null;
 	}
 
 	/** One of the blocks in the bag, at random, each kind as likely as its share of them. */

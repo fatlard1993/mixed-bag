@@ -4,7 +4,7 @@
     "icon": "minecraft:bundle",
     "about": [
       "Mixing is an enchantment for bundles: right-click a block with the bag and it places one of the blocks inside at random, each as likely as its share of the bag.",
-      "The first bag is loaded with stone, cobblestone and mossy cobblestone, so lay a wall with it. Then fill the empty bag from the deepslate stacks in your pack, in whatever mix you like, and lay another."
+      "The first bag is loaded with stone, cobblestone and mossy cobblestone, so lay a wall with it. Then fill the empty bag from the deepslate stacks in your pack, in whatever mix you like, and lay another. Sneak and right-click in the air with a bag to set it to a pattern instead."
     ]
   },
   "pvp_preset": 1,
