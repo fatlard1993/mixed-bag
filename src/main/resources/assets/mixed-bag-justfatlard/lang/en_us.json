@@ -1,3 +1,19 @@
 {
-  "enchantment.mixed-bag-justfatlard.mixing": "Mixing"
+  "enchantment.mixed-bag-justfatlard.mixing": "Mixing",
+  "screen.mixed-bag-justfatlard.random": "Random",
+  "screen.mixed-bag-justfatlard.random.about": "Each block as likely as its share of the bag",
+  "screen.mixed-bag-justfatlard.pattern": "Pattern",
+  "screen.mixed-bag-justfatlard.pattern.about": "The pattern's blocks in order, looping",
+  "screen.mixed-bag-justfatlard.pattern.label": "Pattern, %s of %s",
+  "screen.mixed-bag-justfatlard.clear": "Clear",
+  "screen.mixed-bag-justfatlard.clear.about": "Take every block out of the pattern",
+  "screen.mixed-bag-justfatlard.step.missing": "%s, none in the bag, so skipped. Click to take it out",
+  "screen.mixed-bag-justfatlard.step.next": "%s, laid next. Click to take it out",
+  "screen.mixed-bag-justfatlard.step": "%s. Click to take it out",
+  "screen.mixed-bag-justfatlard.bag.label": "In the bag",
+  "screen.mixed-bag-justfatlard.bag.empty": "No blocks: fill the bag to add them",
+  "screen.mixed-bag-justfatlard.add.full": "The pattern is full",
+  "screen.mixed-bag-justfatlard.add": "%s, %s in the bag. Click to add it to the pattern",
+  "message.mixed-bag-justfatlard.pattern_missing": "None of the pattern's blocks are in the bag",
+  "message.mixed-bag-justfatlard.needs_pandorical": "Setting a bag's pattern needs Pandorical installed"
 }

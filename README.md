@@ -1,6 +1,6 @@
 # Mixed Bag
 
-Mixing, a bundle enchantment that places the blocks inside at random, as many of each as it holds.
+Mixing, a bundle enchantment that places the blocks inside at random, as many of each as it holds, or in a pattern you set.
 
 ## Screenshots
 
@@ -11,6 +11,18 @@ Mixing, a bundle enchantment that places the blocks inside at random, as many of
 Fill a bundle with blocks, put Mixing on it, and every right-click on a block places one from the bag at random. The mix is just what is in it: thirty-two stone, sixteen cobblestone and sixteen mossy cobblestone lay a wall half stone and a quarter each of the others, weathered without juggling the hotbar on every click. Each block placed comes out of the bag; refill it the way you fill any bundle.
 
 Anything in the bag that is not a block stays put. A bundle without Mixing is a bundle, exactly as before, and a right-click in the air still tips one out.
+
+## Patterns
+
+Sneak and right-click in the air with the bag to open its settings:
+
+![The settings screen: Pattern chosen over Random, a pattern of stone, stone, mossy cobblestone, stone, stone, cobblestone, and the bag's three blocks below it with their counts](screenshots/settings.png)
+
+- **Random or Pattern**: Random is the mix described above. Pattern lays the pattern's blocks in order, looping. Switching back to Random keeps the pattern for later.
+- **The pattern**, up to eighteen steps. Click a step to take it out, or **Clear** to empty it. The step laid next has a green mark; one the bag has none of has a red mark.
+- **In the bag**: every kind of block in it, with how many. Click one to add it to the end of the pattern, which switches the bag to Pattern.
+
+Stone, stone, mossy cobblestone puts the moss in every third block. A step whose block the bag has run out of is skipped, and when it has none of the pattern's blocks the click places nothing and says so. The pattern and how far along it you are live on the bag, so it picks up where it left off.
 
 ## Getting It
 
@@ -24,7 +36,7 @@ An anvil puts a Mixing book on a bundle as well.
 
 ## Players Without A Mod
 
-Server-side only. Enchantments are data, sent to every client when it joins, so a vanilla client sees Mixing on the bundle and the blocks it places, and needs nothing installed. A vanilla client does not know the bag places blocks, and goes on to use it as a bundle straight after; that use is refused, so the rest of the bag stays in it.
+Installed on the server, with [Pandorical](https://github.com/fatlard1993/pandorical). Enchantments are data, sent to every client when it joins, so a vanilla client sees Mixing on the bundle and the blocks it places, random or patterned, and needs nothing installed. The settings screen is drawn by Pandorical, so setting a pattern needs it on the client; a vanilla client that sneak-uses the bag is told so, and its bag goes on laying whatever it was set to. A vanilla client does not know the bag places blocks, and goes on to use it as a bundle straight after; that use is refused, so the rest of the bag stays in it.
 
 ## License
 

@@ -3,7 +3,7 @@
   "id": "mixed-bag-justfatlard",
   "version": "${version}",
   "name": "Mixed Bag",
-  "description": "A bundle enchantment that places the blocks inside at random",
+  "description": "A bundle enchantment that places the blocks inside at random, or in a pattern you set",
   "authors": [
     "justfatlard"
   ],
@@ -24,7 +24,8 @@
     "fabricloader": ">=${loaderVersion}",
     "fabric-api": "${fabricApiVersion}",
     "minecraft": "${minecraftDependency}",
-    "java": ">=25"
+    "java": ">=25",
+    "pandorical": ">=15.25.0"
   },
   "custom": {
     "modmenu": {
