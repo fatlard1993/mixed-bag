@@ -36,7 +36,7 @@ An anvil puts a Mixing book on a bundle as well.
 
 ## Players Without A Mod
 
-Installed on the server, with [Pandorical](https://github.com/fatlard1993/pandorical). Enchantments are data, sent to every client when it joins, so a vanilla client sees Mixing on the bundle and the blocks it places, random or patterned, and needs nothing installed. The settings screen is drawn by Pandorical, so setting a pattern needs it on the client; a vanilla client that sneak-uses the bag is told so, and its bag goes on laying whatever it was set to. A vanilla client does not know the bag places blocks, and goes on to use it as a bundle straight after; that use is refused, so the rest of the bag stays in it.
+Installed on the server. Enchantments are data, sent to every client when it joins, so a vanilla client sees Mixing on the bundle and the blocks it places, random or patterned, and needs nothing installed. The settings screen is drawn by [Pandorical](https://github.com/fatlard1993/pandorical), which is suggested rather than required: setting a pattern needs it on the server and on the client. A player without it who sneak-uses the bag is told so, and the bag goes on laying whatever it was set to, at random if it was never set. A vanilla client does not know the bag places blocks, and goes on to use it as a bundle straight after; that use is refused, so the rest of the bag stays in it.
 
 ## License
 

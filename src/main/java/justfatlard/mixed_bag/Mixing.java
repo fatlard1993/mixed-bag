@@ -88,8 +88,15 @@ public final class Mixing {
 		Integer until = swallowUntil.get(player.getUUID());
 		if (until != null && server.getServer().getTickCount() <= until) return InteractionResult.FAIL;
 		if (!player.isSecondaryUseActive() || !(player instanceof ServerPlayer opener)) return InteractionResult.PASS;
-		MixingScreen.open(opener, hand);
+		if (Main.PANDORICAL) MixingScreen.open(opener, hand);
+		else needsPandorical(opener);
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Said to a player who asked for the settings screen and has no Pandorical to draw it. */
+	static void needsPandorical(ServerPlayer player) {
+		player.sendOverlayMessage(Component.translatableWithFallback("message." + Main.MOD_ID + ".needs_pandorical",
+			"Setting a bag's pattern needs Pandorical installed"));
 	}
 
 	public static void forget(UUID player) {
