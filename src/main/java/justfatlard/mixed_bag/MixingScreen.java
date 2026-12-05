@@ -85,8 +85,7 @@ public final class MixingScreen {
 
 	public static void open(ServerPlayer player, InteractionHand hand) {
 		if (!PandoricalApi.hasCapability(player, Capabilities.SCREENS)) {
-			player.sendOverlayMessage(Component.translatableWithFallback("message." + Main.MOD_ID + ".needs_pandorical",
-				"Setting a bag's pattern needs Pandorical installed"));
+			Mixing.needsPandorical(player);
 			return;
 		}
 		show(player, hand);

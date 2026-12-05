@@ -17,6 +17,9 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
+	// Pandorical: a soft dependency (Main.PANDORICAL), so it is in fabric.mod.json's suggests and
+	// not its depends; the jar never carries it. Still implementation rather than compileOnly, as in
+	// couch-controls, because the gametests open the settings screen and need it loaded in the run.
 	implementation(project(':pandorical'))
 }
 

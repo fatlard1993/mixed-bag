@@ -24,8 +24,13 @@
     "fabricloader": ">=${loaderVersion}",
     "fabric-api": "${fabricApiVersion}",
     "minecraft": "${minecraftDependency}",
-    "java": ">=25",
+    "java": ">=25"
+  },
+  "suggests": {
     "pandorical": ">=15.0.0"
+  },
+  "breaks": {
+    "pandorical": "<15.0.0"
   },
   "custom": {
     "modmenu": {
