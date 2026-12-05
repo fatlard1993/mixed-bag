@@ -3,6 +3,10 @@
 		"Mixing, a bundle enchantment that places the blocks inside at random."
 	],
 	"versions": {
+		"1.0.2": [
+			"Lays a pattern of its blocks in order, set on a screen opened by sneaking.",
+			"A bag's just-placed guard and its open settings screen are forgotten when the server stops, so neither carries into the next world."
+		],
 		"1.0.1": [
 			"Describes itself in one short line of what it adds."
 		],
