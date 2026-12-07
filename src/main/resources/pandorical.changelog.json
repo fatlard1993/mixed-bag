@@ -3,6 +3,11 @@
 		"Mixing, a bundle enchantment that places the blocks inside at random."
 	],
 	"versions": {
+		"1.0.4": [
+			"Loads beside any pandorical from 15.0.0 on, the first with everything the settings screen uses, instead of asking for 15.25.0.",
+			"Runs without pandorical: the bag lays its blocks as before, and only setting a pattern needs pandorical, which is now suggested rather than required.",
+			"The demo's guide is Peddler as a wandering trader, where npcd is installed."
+		],
 		"1.0.3": [
 			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
 		],
