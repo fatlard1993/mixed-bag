@@ -1,6 +1,6 @@
 {
 	"overview": [
-		"Mixing, a bundle enchantment that places the blocks inside at random."
+		"Mixing, a bundle enchantment that places the blocks inside at random, or in a pattern you set."
 	],
 	"versions": {
 		"1.0.4": [
