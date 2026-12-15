@@ -1,7 +1,8 @@
 {
 	"overview": [
-		"Mixing, a bundle enchantment that places the blocks inside at random, or in a pattern you set."
+		"Put Mixing on a bundle of blocks and every click lays one at random, so a wall comes out weathered without juggling the hotbar. Or set a pattern and it lays them in order."
 	],
+	"group": "Building",
 	"versions": {
 		"1.0.6": [
 			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
