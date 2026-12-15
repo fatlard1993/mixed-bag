@@ -5,7 +5,7 @@
 	"group": "Building",
 	"versions": {
 		"1.0.6": [
-			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+			"Runs on Minecraft 26.4."
 		],
 		"1.0.5": [
 			"The overview says Mixing can lay a pattern you set."
@@ -15,15 +15,9 @@
 			"Runs without pandorical: the bag lays its blocks as before, and only setting a pattern needs pandorical, which is now suggested rather than required.",
 			"The demo's guide is Peddler as a wandering trader, where npcd is installed."
 		],
-		"1.0.3": [
-			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
-		],
 		"1.0.2": [
 			"Lays a pattern of its blocks in order, set on a screen opened by sneaking.",
 			"A bag's just-placed guard and its open settings screen are forgotten when the server stops, so neither carries into the next world."
-		],
-		"1.0.1": [
-			"Describes itself in one short line of what it adds."
 		],
 		"1.0.0": [
 			"Enchant a bundle with Mixing, fill it with blocks, and every click places one at random, as many of each as it holds."
