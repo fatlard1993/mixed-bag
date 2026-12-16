@@ -4,9 +4,6 @@
 	],
 	"group": "Building",
 	"versions": {
-		"1.0.6": [
-			"Runs on Minecraft 26.4."
-		],
 		"1.0.4": [
 			"Loads beside any pandorical from 15.0.0 on, the first with everything the settings screen uses, instead of asking for 15.25.0.",
 			"Peddler, a wandering trader, meets you in its demo."
