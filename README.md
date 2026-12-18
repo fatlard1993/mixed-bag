@@ -4,7 +4,7 @@
 
 Mixing, a bundle enchantment that places the blocks inside at random, as many of each as it holds, or in a pattern you set.
 
-![A wall laid from one bag of thirty-two stone, sixteen cobblestone and sixteen mossy cobblestone](screenshot.png)
+![A wall laid at random from one bag of thirty-two stone, sixteen cobblestone and sixteen mossy cobblestone](screenshots/wall.jpg)
 
 ## Mixing
 
@@ -16,7 +16,7 @@ Anything in the bag that is not a block stays put. A bundle without Mixing is a 
 
 With [Pandorical](https://github.com/fatlard1993/pandorical) installed, sneak and right-click in the air with the bag to open its settings:
 
-![The settings screen: Pattern chosen over Random, a pattern of stone, stone, mossy cobblestone, stone, stone, cobblestone, and the bag's three blocks below it with their counts](screenshots/settings.png)
+![The settings screen: Pattern chosen over Random, a pattern of stone, stone, mossy cobblestone, stone, stone, cobblestone, and the bag's three blocks below it with their counts](screenshots/settings.jpg)
 
 - **Random or Pattern**: Random is the mix described above. Pattern lays the pattern's blocks in order, looping. Switching back to Random keeps the pattern for later.
 - **The pattern**, up to eighteen steps. Click a step to take it out, or **Clear** to empty it. The step laid next has a green mark; one the bag has none of has a red mark.
