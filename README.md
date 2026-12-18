@@ -1,5 +1,7 @@
 # Mixed Bag
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/mixed-bag"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 Mixing, a bundle enchantment that places the blocks inside at random, as many of each as it holds, or in a pattern you set.
 
 ## Screenshots
